@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name            Bypass Paywalls Clean - en
-// @version         4.5.0.3
+// @version         4.5.0.5
 // @description     Bypass Paywalls of English (& other) language news sites
 // @author          magnolia1234
 // @downloadURL     https://gitflic.ru/project/magnolia1234/bypass-paywalls-clean-filters/blob/raw?file=userscript/bpc.en.user.js
@@ -517,24 +517,36 @@ else {
   } else if (window.location.hostname.endsWith('.com.au')) {
     // Australia News Corp
     let au_news_corp_domains = ['adelaidenow.com.au', 'cairnspost.com.au', 'codesports.com.au', 'couriermail.com.au', 'dailytelegraph.com.au', 'geelongadvertiser.com.au', 'goldcoastbulletin.com.au', 'heraldsun.com.au', 'ntnews.com.au', 'theaustralian.com.au', 'thechronicle.com.au', 'themercury.com.au', 'townsvillebulletin.com.au', 'weeklytimesnow.com.au'];
-    if (matchDomain(au_news_corp_domains)) {
+    if (domain = matchDomain(au_news_corp_domains)) {
+      function str_encode_percent(str) {
+        return str.replace(/\w/g, x => `%${x.charCodeAt(0).toString(16).toUpperCase()}`);
+      }
       let url = window.location.href;
-      if (window.location.pathname.startsWith('/subscribe/') && !url.includes('/digitalprinteditions')) {
-        let og_url_dom = document.querySelector('head > meta[property="og:url"][content]');
-        if (og_url_dom) {
-          let og_url = decodeURIComponent(og_url_dom.content);
-          let article = document.querySelector('div.page-heading');
-          if (article) {
-            article.before(googleSearchToolLink(og_url));
-            article.before(externalLink(['unwall.app'], 'https://{domain}/{url}', og_url, 'BPC > Try for full article text:'));
+      if (window.location.pathname.startsWith('/subscribe/')) {
+        if (!url.includes('/digitalprinteditions')) {
+          let og_url_dom = document.querySelector('head > meta[property="og:url"][content]');
+          if (og_url_dom) {
+            let og_url = og_url_dom.content;
+            let article_id = og_url.match(/\w+$/)[0];
+            if (article_id) {
+              let url_new = og_url.replace(article_id, str_encode_percent(article_id));
+              url_redirect_not_loop(url_new);
+            }
           }
         }
       } else {
-        if (window.location.pathname.includes('/video/') && document.querySelector('div.vms-premium-video'))
-          header_nofix('div.video-hub');
-        let ads = '.header_ads-container, .ad-block';
-        hideDOMStyle(ads);
+        let link_origin = 'a[href^="https://www.' + domain + '/"]';
+        let au_nc_links = document.querySelectorAll(link_origin + '[href*="/news-story/"],' + link_origin + '[href*="/video/"]');
+        for (let elem of au_nc_links) {
+          let article_id = elem.href.split(/[?#]/)[0].match(/\w+$/)[0];
+          if (article_id)
+            elem.href = elem.href.replace(article_id, str_encode_percent(article_id));
+        }
       }
+      waitDOMAttribute('html', 'HTML', 'style', e => e.removeAttribute('style'), true);
+      waitDOMAttribute('body', 'BODY', 'style', e => e.removeAttribute('style'), true);
+      let ads = 'div.header_ads-container, div.ad, div#fixed-ad, div[class][style*="display: initial;"]';
+      hideDOMStyle(ads);
     } else {
       // Australian Seven West Media
       if (matchDomain('thewest.com.au') || document.querySelector('head > link[href="https://images.thewest.com.au"]')) {
