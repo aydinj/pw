@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name            Bypass Paywalls Clean - en
-// @version         4.5.0.5
+// @version         4.5.0.6
 // @description     Bypass Paywalls of English (& other) language news sites
 // @author          magnolia1234
 // @downloadURL     https://gitflic.ru/project/magnolia1234/bypass-paywalls-clean-filters/blob/raw?file=userscript/bpc.en.user.js
@@ -305,7 +305,7 @@ if (matchDomain('afr.com')) {
                               result = '<a href="' + item.data.url + '" target="_blank">' + item.data.url + '</a>';
                           } else if (item.type === 'iframe') {
                             if (item.data.url) {
-                              let height = 400;
+                              let height = 500;
                               if (item.data.url.includes('/headshots/'))
                                 height = 100;
                               result = '<iframe src="' + item.data.url + '" style="width: 100%; height: ' + height + 'px; border: none;"></iframe>';
@@ -543,8 +543,7 @@ else {
             elem.href = elem.href.replace(article_id, str_encode_percent(article_id));
         }
       }
-      waitDOMAttribute('html', 'HTML', 'style', e => e.removeAttribute('style'), true);
-      waitDOMAttribute('body', 'BODY', 'style', e => e.removeAttribute('style'), true);
+      addStyle('html[style], body[style] {overflow: visible !important;}');
       let ads = 'div.header_ads-container, div.ad, div#fixed-ad, div[class][style*="display: initial;"]';
       hideDOMStyle(ads);
     } else {
@@ -996,6 +995,11 @@ else if (matchDomain(['independent.co.uk', 'the-independent.com'])) {
     }
   }
   hideDOMStyle('div[data-mos-ad]');
+}
+
+else if (matchDomain('inews.co.uk')) {
+  let ads = 'div.inews__leaderboard, div.ad-widget, div.homepage-internal-advert';
+  hideDOMStyle(ads);
 }
 
 else if (matchDomain('irishexaminer.com')) {
@@ -2403,6 +2407,11 @@ else if (matchDomain('businessoffashion.com')) {
   hideDOMStyle(ads);
 }
 
+else if (matchDomain(['businessday.co.za', 'timeslive.co.za'])) {
+  let ads = 'div.right-rail__ad, div.b-ads-block, div.vsly-player:empty';
+  hideDOMStyle(ads);
+}
+
 else if (matchDomain('caravanmagazine.in')) {
   func_post = function () {
     let footer = document.querySelector(article_src_sel + ' footer');
@@ -2897,11 +2906,9 @@ else if (matchDomain('foreignpolicy.com')) {
         content_gated.classList.remove('content-gated');
     }
   }
-  let audio_tts_overlay = document.querySelector('div.fp-audio-embed--disabled > div.share-dropdown > span.bigfoot-footnote__container');
-  if (audio_tts_overlay) {
-    audio_tts_overlay.parentNode.removeAttribute('class');
-    removeDOMElement(audio_tts_overlay);
-  }
+  let audio_tts = document.querySelector('div.fp-audio-embed--disabled');
+  if (audio_tts)
+    audio_tts.removeAttribute('class');
 }
 
 else if (matchDomain('fortune.com')) {
