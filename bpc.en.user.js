@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name            Bypass Paywalls Clean - en
-// @version         4.5.1.4
+// @version         4.5.1.5
 // @description     Bypass Paywalls of English (& other) language news sites
 // @author          magnolia1234
 // @downloadURL     https://gitflic.ru/project/magnolia1234/bypass-paywalls-clean-filters/blob/raw?file=userscript/bpc.en.user.js
@@ -3091,7 +3091,7 @@ else if (matchDomain('hotnews.ro')) {
 else if (matchDomain('inc.com')) {
   let paywall = document.querySelector('div.paywall');
   if (paywall) {
-    removeDOMElement(paywall);
+    paywall.removeAttribute('class');
     let locked = document.querySelector('div.article-container--locked');
     if (locked)
       locked.className = 'article-container';
